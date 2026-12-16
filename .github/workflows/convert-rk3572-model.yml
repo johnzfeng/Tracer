@@ -18,18 +18,31 @@ jobs:
           python-version: "3.12"
       - name: Install RKNN3 Toolkit 1.0.4
         run: |
+          set -euxo pipefail
           python -m pip install --upgrade pip
-          curl -L --fail --retry 3 -o rknn3_toolkit.whl https://raw.githubusercontent.com/airockchip/rknn3-toolkit/V1.0.4/rknn3-toolkit/packages/rknn3_toolkit-1.0.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+          WHEEL="rknn3_toolkit-1.0.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+          curl -L --fail --retry 3 -o "$WHEEL" "https://raw.githubusercontent.com/airockchip/rknn3-toolkit/V1.0.4/rknn3-toolkit/packages/$WHEEL"
           curl -L --fail --retry 3 -o requirements.txt https://raw.githubusercontent.com/airockchip/rknn3-toolkit/V1.0.4/rknn3-toolkit/packages/requirements_cp312-1.0.4.txt
+          test -s "$WHEEL"
           python -m pip install -r requirements.txt
-          python -m pip install ./rknn3_toolkit.whl
+          python -m pip install "./$WHEEL"
+          python -c "from rknn.api import RKNN; print('RKNN3 Toolkit import OK')"
       - name: Download official ResNet50v2 ONNX and calibration image
         run: |
+          set -euxo pipefail
           curl -L --fail --retry 3 -o resnet50v2.onnx https://s3.amazonaws.com/onnx-model-zoo/resnet/resnet50v2/resnet50v2.onnx
           curl -L --fail --retry 3 -o dog_224x224.jpg https://raw.githubusercontent.com/airockchip/rknn3-toolkit/V1.0.4/rknn3-toolkit/examples/resnet50v2/dog_224x224.jpg
+          test -s resnet50v2.onnx
+          test -s dog_224x224.jpg
           printf '%s\n' dog_224x224.jpg > dataset.txt
       - name: Convert ONNX to RKNN3 for RK3572
-        run: python convert_rk3572.py
+        run: |
+          set -euxo pipefail
+          python convert_rk3572.py
+          echo "=== Exported model files ==="
+          ls -lh resnet50v2.rknn resnet50v2.weight
+          test -s resnet50v2.rknn
+          test -s resnet50v2.weight
       - name: Upload RKNN3 model files
         uses: actions/upload-artifact@v4
         with:
