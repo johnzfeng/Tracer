@@ -17,9 +17,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;17.2.4988734" "cmake;3.22.1" "platforms;android-33" "build-tools;33.0.2"
       - name: Build official RKNN3 1.1.0 RK3572 test executable
-        env:
-          ANDROID_NDK_PATH: ${{ env.ANDROID_HOME }}/ndk/17.2.4988734
         run: |
+          export ANDROID_NDK_PATH="$ANDROID_HOME/ndk/17.2.4988734"
           git clone https://github.com/airockchip/rknn3-toolkit.git /tmp/rknn3-toolkit
           cd /tmp/rknn3-toolkit
           git checkout af2989a
