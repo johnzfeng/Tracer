@@ -53,7 +53,12 @@ public class MainActivity extends Activity {
         worker.execute(() -> {
             try {
                 File model = copy(modelUri,"test.rknn"), weight = copy(weightUri,"test.weight");
-                File exe = new File(getApplicationInfo().nativeLibraryDir,"libwc_rknn3_test.so");
+                File bundled = new File(getApplicationInfo().nativeLibraryDir,"libwc_rknn3_test.so");
+                File exe = new File(getFilesDir(),"rknn3_model_test");
+                try (InputStream bin = new FileInputStream(bundled); OutputStream bout = new FileOutputStream(exe)) {
+                    byte[] b = new byte[65536]; int n; while ((n = bin.read(b)) > 0) bout.write(b,0,n);
+                }
+                if (!exe.setExecutable(true, true)) throw new IOException("Cannot mark test executable");
                 ProcessBuilder pb = new ProcessBuilder(exe.getAbsolutePath(), model.getAbsolutePath(), weight.getAbsolutePath(), "0x1", "", "", "", "100");
                 pb.redirectErrorStream(true);
                 pb.environment().put("LD_LIBRARY_PATH",getApplicationInfo().nativeLibraryDir);
