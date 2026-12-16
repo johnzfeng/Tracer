@@ -14,6 +14,8 @@ jobs:
           java-version: '17'
       - name: Install Android NDK and CMake
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libtinfo5
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;17.2.4988734" "cmake;3.22.1" "platforms;android-33" "build-tools;33.0.2"
       - name: Build official RKNN3 1.1.0 RK3572 test executable
