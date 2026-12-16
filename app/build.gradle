@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.wingcare.rknn3test'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'com.wingcare.rknn3test'
+        minSdk 24
+        targetSdk 27
+        versionCode 1
+        versionName '1.1.0'
+    }
+    sourceSets { main { jniLibs.srcDirs = ['src/main/jniLibs'] } }
+    packagingOptions { jniLibs { useLegacyPackaging true } }
+}
